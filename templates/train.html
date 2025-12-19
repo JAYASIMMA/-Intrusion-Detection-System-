@@ -1,0 +1,74 @@
+<!-- templates/train.html -->
+{% extends "base.html" %}
+
+{% block title %}Train System - Intruder Detection System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="section-title">Train Your Face</h2>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Upload Your Photos</h4>
+                </div>
+                <div class="card-body">
+                    <p>Upload multiple photos of yourself to train the system. For best results:</p>
+                    <ul>
+                        <li>Use clear, well-lit photos</li>
+                        <li>Include different angles and expressions</li>
+                        <li>Ensure your face is clearly visible</li>
+                        <li>Upload at least 5-10 photos for better accuracy</li>
+                    </ul>
+                    
+                    {% if user.trained %}
+                    <div class="alert alert-success">
+                        <i class="bi bi-check-circle-fill me-2"></i>
+                        Your face has been successfully trained! You can upload more photos to improve accuracy.
+                    </div>
+                    {% endif %}
+                    
+                    <form method="POST" action="{{ url_for('train') }}" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label for="file" class="form-label">Select Image</label>
+                            <input type="file" class="form-control" id="file" name="file" accept="image/*" required>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">Upload & Train</button>
+                        </div>
+                    </form>
+                    
+                    <div class="mt-4">
+                        <h5>Your Uploaded Images</h5>
+                        {% if user_images %}
+                        <div class="row">
+                            {% for filename in user_images %}
+                            <div class="col-md-3 mb-3">
+                                <div class="card">
+                                    <img src="{{ url_for('static', filename='uploads/' + user.id|string + '/' + filename) }}" 
+                                         class="card-img-top" alt="User Image">
+                                    <div class="card-body text-center">
+                                        <p class="card-text">{{ filename }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle-fill me-2"></i>
+                            No images uploaded yet. Please upload your photos to train the system.
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

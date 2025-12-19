@@ -1,0 +1,108 @@
+<!-- templates/home.html -->
+{% extends "base.html" %}
+
+{% block title %}Home - Intruder Detection System{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container">
+        <h1>Advanced Intruder Detection System</h1>
+        <p class="lead">Protect your space with AI-powered security and real-time notifications</p>
+        <div class="mt-4">
+            {% if not current_user.is_authenticated %}
+            <a href="{{ url_for('register') }}" class="btn btn-light btn-lg me-3">Get Started</a>
+            <a href="{{ url_for('about') }}" class="btn btn-outline-light btn-lg">Learn More</a>
+            {% else %}
+            <a href="{{ url_for('dashboard') }}" class="btn btn-light btn-lg">Go to Dashboard</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-lg-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <div class="feature-icon">
+                        <i class="bi bi-person-badge"></i>
+                    </div>
+                    <h4>Face Recognition</h4>
+                    <p>Train the system with your face for personalized security. Our advanced algorithms can distinguish between authorized users and intruders.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <div class="feature-icon">
+                        <i class="bi bi-camera-video"></i>
+                    </div>
+                    <h4>Real-time Monitoring</h4>
+                    <p>24/7 surveillance with your computer's camera. The system continuously monitors your space for unauthorized access.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <div class="feature-icon">
+                        <i class="bi bi-bell"></i>
+                    </div>
+                    <h4>Instant Notifications</h4>
+                    <p>Receive immediate email and SMS alerts when an intruder is detected. Stay informed no matter where you are.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-lg-6">
+            <h2 class="section-title">How It Works</h2>
+            <div class="mb-4">
+                <h5><i class="bi bi-1-circle-fill text-primary me-2"></i> Register & Train</h5>
+                <p>Create an account and upload your photos to train the system with your face.</p>
+            </div>
+            <div class="mb-4">
+                <h5><i class="bi bi-2-circle-fill text-primary me-2"></i> Activate Detection</h5>
+                <p>Start the monitoring system from your dashboard. The system will use your camera to scan for faces.</p>
+            </div>
+            <div class="mb-4">
+                <h5><i class="bi bi-3-circle-fill text-primary me-2"></i> Receive Alerts</h5>
+                <p>If an unknown face is detected, you'll receive instant notifications with images of the intruder.</p>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Key Features</h4>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex align-items-center">
+                            <i class="bi bi-check-circle-fill text-success me-3"></i>
+                            <span>AI-powered face recognition</span>
+                        </li>
+                        <li class="list-group-item d-flex align-items-center">
+                            <i class="bi bi-check-circle-fill text-success me-3"></i>
+                            <span>Real-time intruder detection</span>
+                        </li>
+                        <li class="list-group-item d-flex align-items-center">
+                            <i class="bi bi-check-circle-fill text-success me-3"></i>
+                            <span>Email and SMS notifications</span>
+                        </li>
+                        <li class="list-group-item d-flex align-items-center">
+                            <i class="bi bi-check-circle-fill text-success me-3"></i>
+                            <span>Detection history with images</span>
+                        </li>
+                        <li class="list-group-item d-flex align-items-center">
+                            <i class="bi bi-check-circle-fill text-success me-3"></i>
+                            <span>Easy-to-use web interface</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

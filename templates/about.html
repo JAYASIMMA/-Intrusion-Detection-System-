@@ -1,0 +1,117 @@
+<!-- templates/about.html -->
+{% extends "base.html" %}
+
+{% block title %}About Us - Intruder Detection System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="section-title">About Our System</h2>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h4 class="card-title">Our Mission</h4>
+                    <p class="card-text">We're dedicated to providing affordable, effective security solutions for everyone. Our intruder detection system leverages advanced AI technology to protect your home or office without expensive hardware.</p>
+                    
+                    <h4 class="card-title mt-4">How It Works</h4>
+                    <p class="card-text">Our system uses your computer's camera and advanced face recognition algorithms to distinguish between authorized users and potential intruders. When an unknown face is detected, you'll receive immediate notifications with images of the intruder.</p>
+                    
+                    <h4 class="card-title mt-4">Technology</h4>
+                    <p class="card-text">Built with Python, OpenCV, and Flask, our system uses machine learning for accurate face recognition. The web interface provides easy access to all features from any device with an internet connection.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h4 class="card-title">Key Features</h4>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex align-items-center">
+                            <i class="bi bi-check-circle-fill text-success me-3"></i>
+                            <span>AI-powered face recognition</span>
+                        </li>
+                        <li class="list-group-item d-flex align-items-center">
+                            <i class="bi bi-check-circle-fill text-success me-3"></i>
+                            <span>Real-time intruder detection</span>
+                        </li>
+                        <li class="list-group-item d-flex align-items-center">
+                            <i class="bi bi-check-circle-fill text-success me-3"></i>
+                            <span>Email and SMS notifications</span>
+                        </li>
+                        <li class="list-group-item d-flex align-items-center">
+                            <i class="bi bi-check-circle-fill text-success me-3"></i>
+                            <span>Detection history with images</span>
+                        </li>
+                        <li class="list-group-item d-flex align-items-center">
+                            <i class="bi bi-check-circle-fill text-success me-3"></i>
+                            <span>Easy-to-use web interface</span>
+                        </li>
+                        <li class="list-group-item d-flex align-items-center">
+                            <i class="bi bi-check-circle-fill text-success me-3"></i>
+                            <span>No additional hardware required</span>
+                        </li>
+                    </ul>
+                    
+                    <h4 class="card-title mt-4">Our Team</h4>
+                    <p class="card-text">Our team consists of security experts and AI specialists with years of experience in developing cutting-edge security solutions. We're committed to making advanced security technology accessible to everyone.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Frequently Asked Questions</h4>
+                </div>
+                <div class="card-body">
+                    <div class="accordion" id="faqAccordion">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingOne">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne">
+                                    How accurate is the face recognition?
+                                </button>
+                            </h2>
+                            <div id="collapseOne" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    Our system uses advanced machine learning algorithms that achieve over 95% accuracy in optimal conditions. Accuracy improves with more training images and good lighting conditions.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingTwo">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo">
+                                    Is my data secure?
+                                </button>
+                            </h2>
+                            <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    Yes, we take security seriously. All user data is encrypted and stored securely. We don't share your information with third parties, and you can delete your data at any time.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingThree">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree">
+                                    Can I use multiple cameras?
+                                </button>
+                            </h2>
+                            <div id="collapseThree" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    Currently, our system supports one camera per computer. However, you can run the system on multiple computers to monitor different areas simultaneously.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

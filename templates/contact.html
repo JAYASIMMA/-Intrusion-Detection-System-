@@ -1,0 +1,105 @@
+<!-- templates/contact.html -->
+{% extends "base.html" %}
+
+{% block title %}Contact Us - Intruder Detection System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="section-title">Contact Us</h2>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Get In Touch</h4>
+                </div>
+                <div class="card-body">
+                    <p>Have questions about our system? Need technical support? Want to provide feedback? We'd love to hear from you!</p>
+                    
+                    <form>
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Your Name</label>
+                            <input type="text" class="form-control" id="name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="subject" class="form-label">Subject</label>
+                            <input type="text" class="form-control" id="subject" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="message" class="form-label">Message</label>
+                            <textarea class="form-control" id="message" rows="5" required></textarea>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">Send Message</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0">Contact Information</h4>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <h5><i class="bi bi-geo-alt-fill text-primary me-2"></i> Our Location</h5>
+                        <p>123 Security Street<br>Safe City, SC 12345<br>United States</p>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h5><i class="bi bi-envelope-fill text-primary me-2"></i> Email Us</h5>
+                        <p>General Inquiries: info@intruderdetection.com<br>Technical Support: support@intruderdetection.com</p>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h5><i class="bi bi-telephone-fill text-primary me-2"></i> Call Us</h5>
+                        <p>Phone: +1 (555) 123-4567<br>Support Hours: Mon-Fri, 9AM-5PM EST</p>
+                    </div>
+                    
+                    <div>
+                        <h5><i class="bi bi-clock-fill text-primary me-2"></i> Business Hours</h5>
+                        <p>Monday - Friday: 9:00 AM - 6:00 PM<br>Saturday: 10:00 AM - 4:00 PM<br>Sunday: Closed</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">Frequently Asked Questions</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>How do I reset my password?</h5>
+                            <p>Click on the "Forgot Password" link on the login page and follow the instructions sent to your email.</p>
+                            
+                            <h5 class="mt-4">Can I use the system on multiple devices?</h5>
+                            <p>Yes, you can access your account from any device with an internet connection. However, the detection system runs on the computer where it's installed.</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>How do I improve detection accuracy?</h5>
+                            <p>Upload more training images with different angles, lighting conditions, and expressions. Ensure your face is clearly visible in all photos.</p>
+                            
+                            <h5 class="mt-4">Is there a mobile app available?</h5>
+                            <p>Currently, our system is web-based and works on mobile browsers. A dedicated mobile app is in development.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

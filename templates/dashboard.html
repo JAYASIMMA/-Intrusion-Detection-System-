@@ -1,0 +1,139 @@
+<!-- templates/dashboard.html -->
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Intruder Detection System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="section-title">Welcome, {{ user.name }}!</h2>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-6 col-lg-3 mb-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Account Status</h5>
+                    <p class="card-text">
+                        {% if user.trained %}
+                        <span class="badge bg-success">Trained</span>
+                        {% else %}
+                        <span class="badge bg-warning">Not Trained</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3 mb-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Notifications</h5>
+                    <p class="card-text">
+                        {% if user.notification_email or user.notification_phone %}
+                        <span class="badge bg-success">Enabled</span>
+                        {% else %}
+                        <span class="badge bg-warning">Not Set</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3 mb-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Detection History</h5>
+                    <p class="card-text">{{ user.intruder_logs|length }} Records</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3 mb-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">System Status</h5>
+                    <p class="card-text"><span class="badge bg-success">Ready</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Train Your Face</h4>
+                </div>
+                <div class="card-body">
+                    <p>Upload your photos to train the system with your face. This helps the system recognize you and detect intruders.</p>
+                    <div class="d-grid">
+                        <a href="{{ url_for('train') }}" class="btn btn-primary">Train System</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">Start Detection</h4>
+                </div>
+                <div class="card-body">
+                    <p>Activate the intruder detection system. Your camera will monitor for unauthorized access and send alerts if needed.</p>
+                    <div class="d-grid">
+                        <a href="{{ url_for('detect') }}" class="btn btn-success">Start Detection</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0">Recent Intruder Alerts</h4>
+                </div>
+                <div class="card-body">
+                    {% if user.intruder_logs %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Date & Time</th>
+                                    <th>Image</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for log in user.intruder_logs[:5] %}
+                                <tr>
+                                    <td>{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                                    <td>
+                                        <img src="{{ url_for('static', filename=log.image_path.split('static/')[-1]) }}" 
+                                             alt="Intruder Image" class="img-thumbnail" style="max-width: 100px;">
+                                    </td>
+                                    <td>
+                                        {% if log.notified %}
+                                        <span class="badge bg-success">Notified</span>
+                                        {% else %}
+                                        <span class="badge bg-warning">Pending</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('history') }}" class="btn btn-sm btn-info">View All</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-center">No intruder alerts yet. Your system is secure!</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

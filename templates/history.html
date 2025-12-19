@@ -1,0 +1,70 @@
+<!-- templates/history.html -->
+{% extends "base.html" %}
+
+{% block title %}Detection History - Intruder Detection System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="section-title">Intruder Detection History</h2>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0">All Detection Records</h4>
+                </div>
+                <div class="card-body">
+                    {% if logs %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Date & Time</th>
+                                    <th>Image</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for log in logs %}
+                                <tr>
+                                    <td>{{ log.id }}</td>
+                                    <td>{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                                    <td>
+                                        <img src="{{ url_for('static', filename=log.image_path.split('static/')[-1]) }}" 
+                                             alt="Intruder Image" class="img-thumbnail" style="max-width: 100px;">
+                                    </td>
+                                    <td>
+                                        {% if log.notified %}
+                                        <span class="badge bg-success">Notified</span>
+                                        {% else %}
+                                        <span class="badge bg-warning">Pending</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('static', filename=log.image_path.split('static/')[-1]) }}" 
+                                           class="btn btn-sm btn-primary" target="_blank">View Image</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-shield-check" style="font-size: 4rem; color: #2ecc71;"></i>
+                        <h4 class="mt-3">No Intruder Alerts</h4>
+                        <p>Your system has not detected any intruders yet.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
