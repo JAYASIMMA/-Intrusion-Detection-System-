@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Users - Intruder Detection System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="section-title">Manage Trained Users</h2>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Trained Users</h4>
+                </div>
+                <div class="card-body">
+                    {% if trained_users %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Notification Email</th>
+                                    <th>Notification Phone</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in trained_users %}
+                                <tr>
+                                    <td>{{ user.id }}</td>
+                                    <td>{{ user.name }}</td>
+                                    <td>{{ user.email }}</td>
+                                    <td>{{ user.notification_email or 'Not set' }}</td>
+                                    <td>{{ user.notification_phone or 'Not set' }}</td>
+                                    <td>
+                                        <span class="badge bg-success">Trained</span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle-fill me-2"></i>
+                        No trained users found. Please train users first.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0">User Management</h4>
+                </div>
+                <div class="card-body">
+                    <p>From this page, you can view all users who have trained their faces with the system. These users will receive notifications when an intruder is detected.</p>
+                    
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        <strong>Note:</strong> All trained users will receive notifications when an intruder is detected, regardless of who is currently logged in.
+                    </div>
+                    
+                    <div class="mt-3">
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Back to Dashboard</a>
+                        <a href="{{ url_for('train') }}" class="btn btn-success">Train New User</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
