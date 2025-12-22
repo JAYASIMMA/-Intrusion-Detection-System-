@@ -6,7 +6,7 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.mime.image import MIMEImage
 from datetime import datetime, timedelta
-from flask import Flask, render_template, request, redirect, url_for, flash, session, current_app, jsonify
+from flask import Flask, render_template, request, redirect, url_for, flash, session, current_app, jsonify, Response
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -14,7 +14,8 @@ from werkzeug.utils import secure_filename
 from threading import Thread, Lock
 import time
 import pickle
-
+from sqlalchemy import select
+from webcam_streamer import WebcamStreamer
 # Initialize Flask App
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'your_secret_key_here'
@@ -52,6 +53,10 @@ training_in_progress = False
 detection_system = None
 detection_running = False
 
+# Global variables for streaming system
+streamer = None
+streamer_running = False
+
 # Check if OpenCV face module is available
 try:
     from cv2.face import LBPHFaceRecognizer_create
@@ -66,6 +71,10 @@ EMAIL_ADDRESS = "your_email@gmail.com"
 EMAIL_PASSWORD = "your_app_password"
 SMTP_SERVER = "smtp.gmail.com"
 SMTP_PORT = 587
+
+# Telegram Configuration
+TELEGRAM_BOT_TOKEN = "YOUR_BOT_TOKEN_HERE"  # Replace with your actual token
+TELEGRAM_CHAT_ID = "YOUR_CHAT_ID_HERE"      # Replace with your actual chat ID
 
 # Database Models
 class User(UserMixin, db.Model):
@@ -221,7 +230,7 @@ def train_multi_user_model():
                 print("Starting multi-user face recognition training")
                 
                 # Get all trained users
-                trained_users = User.query.filter_by(trained=True).all()
+                trained_users = db.session.execute(select(User).where(User.trained == True)).scalars().all()
                 if not trained_users:
                     print("No trained users found")
                     training_in_progress = False
@@ -303,7 +312,7 @@ def login():
         password = request.form.get('password')
         remember = True if request.form.get('remember') else False
         
-        user = db.session.execute(db.select(User).where(User.email == email)).scalar_one_or_none()
+        user = db.session.execute(select(User).where(User.email == email)).scalar_one_or_none()
         
         if not user or not check_password_hash(user.password, password):
             flash('Please check your login details and try again.', 'danger')
@@ -326,7 +335,7 @@ def register():
         notification_email = request.form.get('notification_email')
         notification_phone = request.form.get('notification_phone')
         
-        user = db.session.execute(db.select(User).where(User.email == email)).scalar_one_or_none()
+        user = db.session.execute(select(User).where(User.email == email)).scalar_one_or_none()
         
         if user:
             flash('Email address already exists.', 'danger')
@@ -362,14 +371,16 @@ def logout():
 @login_required
 def dashboard():
     # Count trained users
-    trained_users_count = User.query.filter_by(trained=True).count()
+    trained_users_count = db.session.execute(select(User).where(User.trained == True)).scalar()
     
     # Count recent alerts (last 7 days)
     week_ago = datetime.now() - timedelta(days=7)
-    recent_alerts_count = IntruderLog.query.filter(
-        IntruderLog.user_id == current_user.id,
-        IntruderLog.timestamp >= week_ago
-    ).count()
+    recent_alerts_count = db.session.execute(
+        select(IntruderLog).where(
+            IntruderLog.user_id == current_user.id,
+            IntruderLog.timestamp >= week_ago
+        )
+    ).scalar()
     
     # Count false positives (you would need to add a field to track this)
     false_positive_count = 0  # Placeholder
@@ -448,7 +459,7 @@ def train():
     model_exists = os.path.exists(model_path)
     
     # Get all trained users
-    trained_users = User.query.filter_by(trained=True).all()
+    trained_users = db.session.execute(select(User).where(User.trained == True)).scalars().all()
     
     return render_template('train.html', user=current_user, user_images=user_images, 
                           model_exists=model_exists, face_recognition_available=FACE_RECOGNITION_AVAILABLE,
@@ -498,6 +509,34 @@ def detect():
     
     return redirect(url_for('dashboard'))
 
+@app.route('/detect_page')
+@login_required
+def detect_page():
+    # Check if face recognition is available
+    if not FACE_RECOGNITION_AVAILABLE:
+        flash('Face recognition module not available. Please install opencv-contrib-python.', 'danger')
+        return redirect(url_for('train'))
+    
+    # Check if the model file exists
+    model_path = os.path.join('static', 'models', 'multi_user_model.xml')
+    if not os.path.exists(model_path):
+        flash('Please train your face first before starting detection.', 'warning')
+        return redirect(url_for('train'))
+    
+    return render_template('detect_page.html')
+
+@app.route('/video_feed')
+@login_required
+def video_feed():
+    """Video streaming route"""
+    global streamer, streamer_running
+    
+    if not streamer or not streamer_running:
+        return "Camera not started", 404
+    
+    return Response(streamer.generate_frames(),
+                    mimetype='multipart/x-mixed-replace; boundary=frame')
+
 @app.route('/about')
 def about():
     return render_template('about.html')
@@ -509,13 +548,15 @@ def contact():
 @app.route('/history')
 @login_required
 def history():
-    intruder_logs = IntruderLog.query.filter_by(user_id=current_user.id).order_by(IntruderLog.timestamp.desc()).all()
+    intruder_logs = db.session.execute(
+        select(IntruderLog).where(IntruderLog.user_id == current_user.id).order_by(IntruderLog.timestamp.desc())
+    ).scalars().all()
     return render_template('history.html', logs=intruder_logs)
 
 @app.route('/manage_users')
 @login_required
 def manage_users():
-    trained_users = User.query.filter_by(trained=True).all()
+    trained_users = db.session.execute(select(User).where(User.trained == True)).scalars().all()
     return render_template('manage_users.html', trained_users=trained_users)
 
 # API Routes for Dashboard
@@ -559,6 +600,46 @@ def api_stop_detection():
             return jsonify({'success': True, 'message': 'Detection stopped successfully'})
         else:
             return jsonify({'success': False, 'message': 'Detection is not running'})
+    except Exception as e:
+        return jsonify({'success': False, 'message': str(e)})
+
+# API Routes for Camera Streamer
+@app.route('/api/start_streamer', methods=['POST'])
+@login_required
+def api_start_streamer():
+    """API endpoint to start the camera streamer"""
+    global streamer, streamer_running
+    
+    try:
+        if not streamer:
+            from webcam_streamer import WebcamStreamer
+            streamer = WebcamStreamer(app)
+        
+        # Check available cameras before starting
+        available_cameras = streamer.check_available_cameras()
+        if not available_cameras:
+            return jsonify({'success': False, 'message': 'No cameras found. Please check your camera connection.'})
+        
+        if streamer.start():
+            streamer_running = True
+            return jsonify({'success': True, 'message': f'Camera started successfully using camera {streamer.camera_index}'})
+        else:
+            return jsonify({'success': False, 'message': 'Camera is already running'})
+    except Exception as e:
+        return jsonify({'success': False, 'message': str(e)})
+
+@app.route('/api/stop_streamer', methods=['POST'])
+@login_required
+def api_stop_streamer():
+    """API endpoint to stop the camera streamer"""
+    global streamer, streamer_running
+    
+    try:
+        if streamer and streamer.stop():
+            streamer_running = False
+            return jsonify({'success': True, 'message': 'Camera stopped successfully'})
+        else:
+            return jsonify({'success': False, 'message': 'Camera is not running'})
     except Exception as e:
         return jsonify({'success': False, 'message': str(e)})
 

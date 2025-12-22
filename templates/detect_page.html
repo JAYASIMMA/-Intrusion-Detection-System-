@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}Detection - Intruder Detection System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="section-title">Intruder Detection</h2>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Camera Preview</h4>
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        <img id="camera-feed" src="{{ url_for('static', filename='img/no-camera-preview.jpg') }}" 
+                             alt="Camera Feed" class="camera-preview mb-3">
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button id="start-camera-btn" class="btn btn-success">Start Camera</button>
+                        <button id="stop-camera-btn" class="btn btn-danger d-none">Stop Camera</button>
+                    </div>
+                    
+                    <div class="mt-3 text-center">
+                        <span id="camera-status" class="detection-status status-inactive"></span>
+                        <span id="camera-status-text">Inactive</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0">Detection Information</h4>
+                </div>
+                <div class="card-body">
+                    <p>The intruder detection system uses your computer's camera to monitor for unauthorized access. When a face is detected, it compares it against the trained model to determine if it's an authorized user or an intruder.</p>
+                    
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        <strong>Note:</strong> Make sure your camera is properly connected and has permission to access this browser.
+                    </div>
+                    
+                    <div class="mt-3">
+                        <h5>How it works:</h5>
+                        <ol>
+                            <li>Click "Start Camera" to begin monitoring</li>
+                            <li>The system will detect faces in the camera feed</li>
+                            <li>If an unknown face is detected, you'll receive an email notification</li>
+                            <li>Click "Stop Camera" when you're done monitoring</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const startBtn = document.getElementById('start-camera-btn');
+        const stopBtn = document.getElementById('stop-camera-btn');
+        const statusIndicator = document.getElementById('camera-status');
+        const statusText = document.getElementById('camera-status-text');
+        const cameraFeed = document.getElementById('camera-feed');
+        
+        // Start camera
+        startBtn.addEventListener('click', function() {
+            fetch('/api/start_streamer', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCsrfToken()
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Update UI
+                    startBtn.classList.add('d-none');
+                    stopBtn.classList.remove('d-none');
+                    statusIndicator.classList.remove('status-inactive');
+                    statusIndicator.classList.add('status-active');
+                    statusText.textContent = 'Active';
+                    
+                    // Start video feed
+                    cameraFeed.src = "{{ url_for('video_feed') }}";
+                    
+                    // Show success message
+                    showAlert('success', data.message);
+                } else {
+                    showAlert('danger', data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showAlert('danger', 'An error occurred while starting the camera.');
+            });
+        });
+        
+        // Stop camera
+        stopBtn.addEventListener('click', function() {
+            fetch('/api/stop_streamer', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCsrfToken()
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Update UI
+                    startBtn.classList.remove('d-none');
+                    stopBtn.classList.add('d-none');
+                    statusIndicator.classList.remove('status-active');
+                    statusIndicator.classList.add('status-inactive');
+                    statusText.textContent = 'Inactive';
+                    
+                    // Stop video feed
+                    cameraFeed.src = "{{ url_for('static', filename='img/no-camera-preview.jpg') }}";
+                    
+                    // Show success message
+                    showAlert('success', data.message);
+                } else {
+                    showAlert('danger', data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showAlert('danger', 'An error occurred while stopping the camera.');
+            });
+        });
+        
+        // Helper functions
+        function showAlert(type, message) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            `;
+            
+            const container = document.querySelector('.container');
+            if (container) {
+                container.prepend(alertDiv);
+                
+                // Auto-dismiss after 5 seconds
+                setTimeout(() => {
+                    alertDiv.classList.remove('show');
+                    setTimeout(() => {
+                        alertDiv.remove();
+                    }, 150);
+                }, 5000);
+            }
+        }
+        
+        function getCsrfToken() {
+            // Try to get CSRF token from meta tag
+            const token = document.querySelector('meta[name="csrf-token"]');
+            if (token) {
+                return token.getAttribute('content');
+            }
+            
+            // Fallback: get from form input
+            const input = document.querySelector('input[name="csrf_token"]');
+            if (input) {
+                return input.value;
+            }
+            
+            return '';
+        }
+    });
+</script>
+{% endblock %}

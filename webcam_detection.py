@@ -25,6 +25,26 @@ class WebcamIntruderDetection:
         
         # Load the model and label map if they exist
         self.load_model()
+        self.text_labels = self.load_labels_from_text()
+
+    def load_labels_from_text(self):
+        """Load labels from label.txt as fallback"""
+        label_file = 'label.txt'
+        file_map = {}
+        if os.path.exists(label_file):
+            print(f"Loading labels from {label_file}")
+            with open(label_file, 'r') as f:
+                for line in f:
+                    parts = line.strip().split(':')
+                    if len(parts) >= 2:
+                        try:
+                            # format "1: gates"
+                            uid = int(parts[0].strip())
+                            name = parts[1].strip()
+                            file_map[uid] = name
+                        except Exception as e:
+                            print(f"Error parsing line in label.txt: {e}")
+        return file_map
     
     def load_model(self):
         """Load the trained face recognition model and label map"""
@@ -109,7 +129,9 @@ class WebcamIntruderDetection:
         # Create a new Flask app context for this thread
         with self.app.app_context():
             # Import the required modules here to avoid circular imports
-            from app import db, User, IntruderLog, send_email_notification, send_sms_notification
+            # Import the required modules here to avoid circular imports
+            from app import db, User, IntruderLog, send_email_notification, send_sms_notification, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
+            from telegram_utils import send_telegram_alert
             
             while self.running:
                 ret, frame = self.cap.read()
@@ -144,6 +166,8 @@ class WebcamIntruderDetection:
                             user = db.session.get(User, user_id)
                             if user:
                                 user_name = user.name
+                            elif user_id in self.text_labels:
+                                user_name = self.text_labels[user_id]
                         
                         # If confidence is high, it's likely an unknown person (intruder)
                         if confidence > 70:  # Threshold for unknown faces
@@ -181,6 +205,11 @@ class WebcamIntruderDetection:
                                             log.notified = True
                                 
                                 db.session.commit()
+
+                                # Send Telegram Notification
+                                send_telegram_alert(TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, 
+                                                    f"Intruder Detected! Unknown person detected at {timestamp}", 
+                                                    img_path)
                                 
                                 self.last_notification_time = current_time
                             
